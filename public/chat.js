@@ -42,7 +42,7 @@ form.addEventListener("submit", async e => {
   const loading = addMessage(selected + " जवाब तैयार कर रहा है...", "bot");
 
   try {
-    const response = await fetch("/api/chat", {
+    const response = await fetch("https://maya-ai-7j0m.onrender.com/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
