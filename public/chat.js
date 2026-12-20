@@ -83,90 +83,38 @@ form.addEventListener("submit", async event => {
   }
 });
 
-// Hindi Voice Input
-const mic = document.createElement("button");
-mic.type = "button";
-mic.textContent = "🎤";
-mic.title = "बोलकर संदेश भेजें";
+// MAYA AI Native Hindi Voice Input
+const mic=document.createElement("button");
+mic.type="button";
+mic.textContent="🎤";
+mic.title="बोलकर संदेश भेजें";
 form.appendChild(mic);
-
-const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
-
-let listening = false;
-
-mic.addEventListener("click", () => {
-  if (!SpeechRecognition) {
-    addMessage("Voice Recognition उपलब्ध नहीं है।", "bot");
-    return;}
-
-  if (listening) return;
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = "hi-IN";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  listening = true;
-  mic.textContent = "🔴";
-  input.placeholder = "सुन रहा हूँ... बोलिए";
-
-  recognition.onresult = event => {
-    let spoken = event.results[0][0].transcript.trim();
-
-    const commands = {
-      "jarvis": "JARVIS",
-      "जर्विस": "JARVIS",
-      "जार्विस": "JARVIS",
-      "friday": "FRIDAY",
-      "फ्राइडे": "FRIDAY",
-      "maya": "MAYA",
-      "माया": "MAYA",
-      "ultron": "ULTRON",
-      "अल्ट्रॉन": "ULTRON",
-      "venom": "VENOM",
-      "वेनम": "VENOM"
-    };
-
-    const lower = spoken.toLowerCase();
-
-    for (const word in commands) {
-      if (lower.includes(word)) {
-        selected = commands[word];
-
-        document.querySelectorAll(".person").forEach(btn => {
-          btn.classList.toggle(
-            "active",
-            btn.dataset.name === selected
-          );
-        });
-
-        spoken = spoken.replace(new RegExp(word, "i"), "").trim();
-        break;
-      }
-    }
-
-    input.value = spoken || "Hello " + selected;
-  };
-
-  recognition.onerror = event => {
-    addMessage("माइक में समस्या: " + event.error, "bot");};
-
-  recognition.onend = () => {
-    listening = false;
-    mic.textContent = "🎤";
-    input.placeholder = "अपना संदेश लिखें...";
-
-    if (input.value.trim()) {
-      form.requestSubmit();
-    }
-  };
-
-  try {
-    recognition.start();
-  } catch (error) {
-    listening = false;
-    mic.textContent = "🎤";
-    addMessage("माइक शुरू नहीं हुआ: " + error.message, "bot");
-  }
+const SpeechRecognition=window.MayaSpeechRecognition;
+let listening=false;
+mic.addEventListener("click",async()=>{
+ if(!SpeechRecognition){
+  addMessage("Native माइक्रोफोन लोड नहीं हुआ।","bot");
+  return;
+ }
+ if(listening) return;
+ listening=true;
+ mic.textContent="🔴";
+ input.placeholder="सुन रहा हूं... बोलिए";
+ try{
+  const a=await SpeechRecognition.available();
+  if(!a.available)throw new Error("Voice Recognition उनलब्ध नहीं");
+  let permission=await SpeechRecognition.checkPermissions();
+  if(permission.speechRecognition!=="granted") permission=await SpeechRecognition.requestPermissions();
+  if(permission.speechRecognition!=="granted")throw new Error("Microphone permission denied");
+  const result=await SpeechRecognition.start({language:"hi-IN",maxResults:1,prompt:"बोलिए...",popup:true,partialResults:false});
+  let spoken=result.matches?.[0]?.trim()||"";
+  input.value=spoken;
+  if(input.value.trim())form.requestSubmit();
+ }catch(error){
+  addMessage("Mike men samasya: "+(error.message||error),"bot");
+ }finally{
+  listening=false;
+  mic.textContent="🎤";
+  input.placeholder="अपना संदेशंऺฎ...";
+ }
 });

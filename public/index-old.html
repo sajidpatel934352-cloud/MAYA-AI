@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAYA AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101322;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#191f35;text-align:center}
+headerh1{margin:0;color:#a99cff;font-size:30px}
+header p{color:#b8bfd5;margin:8px 0 0}
+main{max-width:650px;margin:auto;padding:18px}
+h2{font-size:19px}
+.people{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.person{background:#202943;border:1px solid #394568;border-radius:13px;padding:15px;color:white;text-align:left;font-size:16px}
+.person span{display:block;color:#aeb9d5;font-size:12px;margin-top:5px}
+.person.active{border:2px solid #a99cff;background:#302b50}
+#chat{height:250px;overflow:auto;background:#191f35;border-radius:14px;padding:14px;margin:15px 0}.msg{padding:11px 13px;border-radius:12px;margin:9px 0;max-width:90%;line-height:1.5}
+.bot{background:#293552}
+.user{background:#51458b;margin-left:auto}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:14px;border-radius:12px;border:1px solid#46516f;background:#202943;color:white;font-size:16px}
+button{border:0;border-radius:12px;background:#8875ed;color:white;padding:12px 16px;font-size:15px}
+.note{color:#9ca8c5;font-size:12px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ MAYA AI</h1><p>Your All-in-One AI Assistant</p>
+</header>
+<main>
+<h2>अपना AI चुनें</h2>
+<div class="people">
+<button class="person active" data-name="MAYA">🌸 MAYA<span>Personal Assistant</span></button>
+<button class="person" data-name="FRIDAY">⚡ FRIDAY<span>Planning & Productivity</span></button>
+<button class="person" data-name="JARVIS">🤖 JARVIS<span>Technology & Research</span></button>
+<button class="person" data-name="ULTRON">🛡️ ULTRON<span>Cyber SecurityLearning</span></button>
+<button class="person" data-name="VENOM">🎨 VENOM<span>Creative Assistant</span></button>
+</div>
+<h2>चैट</h2>
+<div id="chat">
+<div class="msg bot">नमस्ते! मैं MAYA AI हूँ। बताइए, मैं आपकी क्या मदद करूँ?</div></div>
+<form id="form">
+<input id="message" placeholder="अपना संदेश लिखें..." autocomplete="off">
+<button type="submit">भेजें</button>
+</form>
+<p class="note">MAYA AI — शुरुआती इंटरफेस। AI जवाब जोड़ना अगला चरण है।</p>
+</main>
+<script src="/chat.js"></script>
+</body>
+</html>
