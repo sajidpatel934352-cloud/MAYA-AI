@@ -1,5 +1,8 @@
 {
   "appId": "com.maya.ai",
   "appName": "MAYA AI",
-  "webDir": "public"
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https"
+  }
 }
