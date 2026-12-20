@@ -1,24 +1,19 @@
 let selected = "MAYA";
 
-document.querySelectorAll(".person").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".person").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    selected = btn.dataset.name;
-  });
-});
-
 const form = document.getElementById("form");
 const input = document.getElementById("message");
 const chat = document.getElementById("chat");
 
-// Microphone button
-const mic = document.createElement("button");
-mic.type = "button";
-mic.textContent = "🎤";
-mic.title = "बोलकर मैसेज भेजें";
-mic.style.cssText = "font-size:22px;padding:10px;border-radius:12px;cursor:pointer;";
-form.appendChild(mic);
+const API_URL = "https://maya-ai-7j0m.onrender.com/api/chat";
+
+document.querySelectorAll(".person").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".person").forEach(b =>
+      b.classList.remove("active")
+    );btn.classList.add("active");
+    selected = btn.dataset.name;
+  });
+});
 
 function addMessage(text, type) {
   const div = document.createElement("div");
@@ -29,53 +24,81 @@ function addMessage(text, type) {
   return div;
 }
 
-// Send message to AI
-form.addEventListener("submit", async e => {
-  e.preventDefault();
+form.addEventListener("submit", async event => {
+  event.preventDefault();
 
-  const value = input.value.trim();
-  if (!value) return;
+  const message = input.value.trim();
+  if (!message) return;
 
-  addMessage(value, "user");
+  addMessage(message, "user");
   input.value = "";
 
   const loading = addMessage(selected + " जवाब तैयार कर रहा है...", "bot");
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 120000);
+
   try {
-    const response = await fetch("https://maya-ai-7j0m.onrender.com/api/chat", {
+    const response = await fetch(API_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
-        message: value,
+        message: message,
         personality: selected
-      })
+      }),
+      signal: controller.signal
     });
 
     const data = await response.json();
-    loading.textContent = data.reply || data.error ||
-"जवाब नहीं मिला।";
 
-    if (data.reply && window.speechSynthesis) {
+    if (!response.ok) {
+      throw new Error(data.error || "Server Error: " + response.status);
+    }
+
+    if (!data.reply) {
+      throw new Error(data.error || "AI से जवाब नहीं मिला।");
+    }
+
+    loading.textContent= data.reply;
+
+    if (window.speechSynthesis) {
       window.speechSynthesis.cancel();
       const speech = new SpeechSynthesisUtterance(data.reply);
       speech.lang = "hi-IN";
-      speech.rate = 1;
       window.speechSynthesis.speak(speech);
     }
+
   } catch (error) {
-    loading.textContent = "कनेक्शन में समस्या है।";
+    console.error("MAYA AI Error:", error);
+
+    if (error.name === "AbortError") {
+      loading.textContent = "सर्वर का जवाब आने में बहुत समय लगा। दोबारा कोशिश करें।";
+    } else{
+      loading.textContent = "कनेक्शन समस्या: " + error.message;
+    }
+  } finally {
+    clearTimeout(timeout);
   }
 });
 
-// Direct microphone to send
+// Hindi Voice Input
+const mic = document.createElement("button");
+mic.type = "button";
+mic.textContent = "🎤";
+mic.title = "बोलकर संदेश भेजें";
+form.appendChild(mic);
+
 const SpeechRecognition =
   window.SpeechRecognition || window.webkitSpeechRecognition;
 
-let listening = false;mic.addEventListener("click", () => {
+let listening = false;
+
+mic.addEventListener("click", () => {
   if (!SpeechRecognition) {
-    alert("इस ब्राउज़र में Voice Recognition उपलब्ध नहीं है। Chrome इस्तेमाल करें।");
-    return;
-  }
+    addMessage("Voice Recognition उपलब्ध नहीं है।", "bot");
+    return;}
 
   if (listening) return;
 
@@ -88,56 +111,62 @@ let listening = false;mic.addEventListener("click", () => {
   mic.textContent = "🔴";
   input.placeholder = "सुन रहा हूँ... बोलिए";
 
-  recognition.onresult = event => {let spoken = event.results[0][0].transcript.trim();
+  recognition.onresult = event => {
+    let spoken = event.results[0][0].transcript.trim();
 
-const commands = {
-  "jarvis": "JARVIS",
-  "जर्विस": "JARVIS",
-  "जार्विस": "JARVIS",
-  "friday": "FRIDAY",
-  "फ्राइडे": "FRIDAY",
-  "maya": "MAYA",
-  "माया": "MAYA",
-  "ultron": "ULTRON",
-  "अल्ट्रॉन": "ULTRON",
-  "venom": "VENOM",
-  "वेनम": "VENOM"
-};
+    const commands = {
+      "jarvis": "JARVIS",
+      "जर्विस": "JARVIS",
+      "जार्विस": "JARVIS",
+      "friday": "FRIDAY",
+      "फ्राइडे": "FRIDAY",
+      "maya": "MAYA",
+      "माया": "MAYA",
+      "ultron": "ULTRON",
+      "अल्ट्रॉन": "ULTRON",
+      "venom": "VENOM",
+      "वेनम": "VENOM"
+    };
 
-const command = spoken.toLowerCase();
+    const lower = spoken.toLowerCase();
 
-for (const word in commands) {
-  if (command.includes(word)) {
-    selected = commands[word];
-    document.querySelectorAll(".person").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.name === selected);
-    });
-    spoken = spoken.replace(new RegExp(word, "i"), "").trim();
-    break;
-  }
-}
+    for (const word in commands) {
+      if (lower.includes(word)) {
+        selected = commands[word];
 
-input.value = spoken || "Hello " + selected;
+        document.querySelectorAll(".person").forEach(btn => {
+          btn.classList.toggle(
+            "active",
+            btn.dataset.name === selected
+          );
+        });
+
+        spoken = spoken.replace(new RegExp(word, "i"), "").trim();
+        break;
+      }
+    }
+
+    input.value = spoken || "Hello " + selected;
   };
 
   recognition.onerror = event => {
-recognition.onerror = event => {
-  if (event.error !== "aborted") {
-    addMessage("माइक में समस्या: " + event.error, "bot");
-  }
-};
-    addMessage("माइक में समस्या: " + event.error, "bot");
-  };
+    addMessage("माइक में समस्या: " + event.error, "bot");};
 
   recognition.onend = () => {
     listening = false;
     mic.textContent = "🎤";
-    input.placeholder = "अपना मैसेज लिखें...";
+    input.placeholder = "अपना संदेश लिखें...";
 
     if (input.value.trim()) {
       form.requestSubmit();
     }
   };
 
-  recognition.start();
+  try {
+    recognition.start();
+  } catch (error) {
+    listening = false;
+    mic.textContent = "🎤";
+    addMessage("माइक शुरू नहीं हुआ: " + error.message, "bot");
+  }
 });
