@@ -36,6 +36,26 @@ export function createMayaAvatar(THREE) {
   sphere(0.19,1.59,-0.015,0.075,0.29,0.13,hair);
   sphere(0,1.36,0,0.075,0.12,0.08,skin);
 
+  // इंसानी चेहरे की बारीकियाँ
+  const eyeWhite = new THREE.MeshStandardMaterial({color:0xffffff});
+  const iris = new THREE.MeshStandardMaterial({color:0x168cff,emissive:0x063b88});
+  const pupil = new THREE.MeshStandardMaterial({color:0x080b18});
+  const lips = new THREE.MeshStandardMaterial({color:0x9b5262});
+  sphere(-0.09,1.68,0.195,0.055,0.035,0.025,eyeWhite);
+  sphere(0.09,1.68,0.195,0.055,0.035,0.025,eyeWhite);
+  sphere(-0.09,1.68,0.22,0.025,0.027,0.012,iris);
+  sphere(0.09,1.68,0.22,0.025,0.027,0.012,iris);
+  sphere(-0.09,1.68,0.231,0.012,0.019,0.008,pupil);
+  sphere(0.09,1.68,0.231,0.012,0.019,0.008,pupil);
+  limb([-0.15,1.74,0.18],[-0.045,1.75,0.19],0.012,0.012,hair);
+  limb([0.045,1.75,0.19],[0.15,1.74,0.18],0.012,0.012,hair);
+  sphere(0,1.61,0.22,0.025,0.045,0.025,skin);
+  sphere(0,1.55,0.205,0.055,0.014,0.012,lips);
+  sphere(-0.235,1.64,0,0.045,0.065,0.045,skin);
+  sphere(0.235,1.64,0,0.045,0.065,0.045,skin);
+  sphere(-0.19,1.82,0.015,0.07,0.16,0.12,hair);
+  sphere(0.19,1.82,0.015,0.07,0.16,0.12,hair);
+
   // धड़ और भविष्यवादी सूट
   sphere(0,1.08,0,0.31,0.34,0.19,black);
   sphere(0,1.12,0.015,0.25,0.29,0.19,white);
