@@ -4,6 +4,14 @@ const form = document.getElementById("form");
 const input = document.getElementById("message");
 const chat = document.getElementById("chat");
 
+const VOICE_PROFILES = {
+ MAYA:{rate:0.95,pitch:1.20},
+ FRIDAY:{rate:1.05,pitch:1.10},
+ JARVIS:{rate:0.90,pitch:0.80},
+ ULTRON:{rate:0.95,pitch:0.65},
+ VENOM:{rate:0.85,pitch:0.55}
+};
+
 const API_URL = "https://maya-ai-7j0m.onrender.com/api/chat";
 
 document.querySelectorAll(".person").forEach(btn => {
@@ -29,6 +37,7 @@ form.addEventListener("submit", async event => {
 
   const message = input.value.trim();
   if (!message) return;
+  const requestStartedAt = Date.now();
 
   addMessage(message, "user");
   input.value = "";
@@ -61,20 +70,24 @@ form.addEventListener("submit", async event => {
       throw new Error(data.error || "AI से जवाब नहीं मिला।");
     }
 
-    loading.textContent= data.reply;
+    loading.textContent = data.reply + "\n⏱️ जवाब का समय: " + ((Date.now() - requestStartedAt) / 1000).toFixed(1) + " सेकंड";
 
+    const voiceProfile = VOICE_PROFILES[selected] || VOICE_PROFILES.MAYA;
     if (window.MayaTextToSpeech) {
       await window.MayaTextToSpeech.speak({
         text: data.reply,
         lang: "hi-IN",
-        rate: 1,
-        pitch: 1,
-        volume: 1
+        rate: voiceProfile.rate,
+        pitch: voiceProfile.pitch,
+        volume: 1,
+        queueStrategy: 0
       });
     } else if (window.speechSynthesis) {
       window.speechSynthesis.cancel();
       const speech = new SpeechSynthesisUtterance(data.reply);
       speech.lang = "hi-IN";
+      speech.rate = voiceProfile.rate;
+      speech.pitch = voiceProfile.pitch;
       window.speechSynthesis.speak(speech);
     }
 
