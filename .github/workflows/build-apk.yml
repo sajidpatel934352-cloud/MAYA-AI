@@ -25,6 +25,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Patch TTS
+        run: python scripts/patch-tts.py
+
       - name: Sync Android
         run: npx cap sync android
 
