@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAYA AI - 3D Avatar Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d1b;color:#eaf2ff;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px;background:#111a30;border-bottom:1px solid #263b66}
+h1{color:#55d9ff;margin:0;font-size:25px}
+header p{color:#a8b9d8}
+main{max-width:850px;margin:auto;padding:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+button{background:#182744;color:white;border:1px solid #38547e;padding:12px;border-radius:10px;font-weight:bold}
+button.active{background:#087eaa;border-color:#55d9ff}
+.viewer{height:340px;background:radial-gradient(circle,#1c3154,#080d1b 70%);border:1px solid #31517b;border-radius:16px;position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#status{position:absolute;bottom:10px;left:10px;color:#9eeaff;font-size:13px}
+.panel{background:#111a30;border:1px solid #263b66;border-radius:15px;padding:16px;margin-top:15px}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #45618b;background:#080f20;color:white;margin:9px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+.small{font-size:13px;color:#9fb1d0;line-height:1.6}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header>
+<h1>✦ MAYA AI 3D AVATAR STUDIO</h1>
+<p>पाँच AI के लिए पाँच अलग 3D अवतार चुनें</p>
+</header>
+<main>
+<div class="tabs" id="tabs"></div>
+<div class="viewer" id="viewer">
+<div id="status">3D मॉडल URL डालकर Load दबाएँ</div>
+</div>
+<div class="panel">
+<h3 id="personaTitle">MAYA</h3>
+<p class="small">इस AI के लिए GLB या GLTF मॉडल का सीधा URL डालें।</p>
+<input id="modelUrl"placeholder="https://example.com/avatar.glb">
+<div class="actions">
+<button id="loadBtn">3D मॉडल Load करें</button>
+<button id="saveBtn">URL Save करें</button>
+</div>
+<p class="small">मॉडल URL आपके इसी ब्राउज़र में सेव होगा।</p>
+</div>
+<div class="panel">
+<h3>सभी पाँच Avatar URLs</h3>
+<button id="exportBtn">URLs Copy करें</button>
+<pre id="output" class="small"></pre>
+</div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(viewer.clientWidth,340);
+viewer.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x334466,2));
+const light=new THREE.DirectionalLight(0xffffff,2);
+light.position.set(3,5,4);scene.add(light);
+scene.add(new THREE.GridHelper(8,16,0x285078,0x172744));
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}
+animate();window.addEventListener('resize',()=>{
+camera.aspect=viewer.clientWidth/340;camera.updateProjectionMatrix();
+renderer.setSize(viewer.clientWidth,340);
+});
+function select(name){
+current=name;
+document.getElementById('personaTitle').textContent=name;
+document.getElementById('modelUrl').value=urls[name]||'';
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.textContent===name));
+status.textContent=urls[name]?'Load दबाकर मॉडल देखें':'इस AI का 3D URL अभी सेव नहीं है';
+updateOutput();
+}
+names.forEach(name=>{
+const b=document.createElement('button');b.textContent=name;
+b.onclick=()=>select(name);document.getElementById('tabs').appendChild(b);});
+function updateOutput(){
+document.getElementById('output').textContent=names.map(n=>n+': '+(urls[n]||'अभी चुना नहीं')).join('\n');
+}
+document.getElementById('saveBtn').onclick=()=>{
+const url=document.getElementById('modelUrl').value.trim();
+if(!url)return alert('पहले मॉडल URL डालें');
+urls[current]=url;localStorage.setItem('mayaAvatarUrls',JSON.stringify(urls));
+status.textContent=current+' का URL सेव हो गया';updateOutput();
+};
+document.getElementById('loadBtn').onclick=()=>{
+const url=document.getElementById('modelUrl').value.trim();
+if(!url)return alert('पहले GLB/GLTF URL डालें');
+status.textContent='मॉडल लोड हो रहा है...';new GLTFLoader().load(url,gltf=>{
+if(model)scene.remove(model);
+model=gltf.scene;scene.add(model);
+const box=new THREE.Box3().setFromObject(model);
+const size=box.getSize(new THREE.Vector3());
+const center=box.getCenter(new THREE.Vector3());
+model.position.sub(center);
+const max=Math.max(size.x,size.y,size.z);
+if(max>0)model.scale.setScalar(2.2/max);
+camera.position.set(0,1.2,4);controls.target.set(0,0,0);controls.update();
+status.textContent=current+' 3D मॉडल तैयार है — घुमाकर देखें';
+},undefined,error=>{
+status.textContent='मॉडल लोड नहीं हुआ। URL या CORS जाँचें।';
+console.error(error);
+});
+};
+document.getElementById('exportBtn').onclick=()=>{
+const text=names.map(n=>n+': '+(urls[n]||'')).join('\n');
+if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('पाँचों URLs Copy हो गए'));
+else alert(text);
+};
+select('MAYA');
+</script>
+</body>
+</html>
