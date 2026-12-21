@@ -56,7 +56,19 @@ input{width:100%;padding:13px;border-radius:9px;border:1px solid #45618b;backgro
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';THREE.WebGLRenderer({antialias:true});
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {createMayaAvatar} from './avatar.mjs';
+
+const viewer=document.getElementById('viewer');
+const status=document.getElementById('status');
+const names=['MAYA','FRIDAY','JARVIS','ULTRON','VENOM'];
+let current='MAYA', model=null;
+let urls=JSON.parse(localStorage.getItem('mayaAvatarUrls')||'{}');
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(35,viewer.clientWidth/340,0.1,100);
+camera.position.set(0,1.2,4);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(viewer.clientWidth,340);
 viewer.appendChild(renderer.domElement);
@@ -73,10 +85,20 @@ renderer.setSize(viewer.clientWidth,340);
 });
 function select(name){
 current=name;
+if(model){scene.remove(model);model=null;}
 document.getElementById('personaTitle').textContent=name;
 document.getElementById('modelUrl').value=urls[name]||'';
 document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.textContent===name));
+if(name==='MAYA'){
+model=createMayaAvatar(THREE);
+scene.add(model);
+camera.position.set(0,1.2,4);
+controls.target.set(0,0.95,0);
+controls.update();
+status.textContent='MAYA का Full Body 3D अवतार तैयार है';
+}else{
 status.textContent=urls[name]?'Load दबाकर मॉडल देखें':'इस AI का 3D URL अभी सेव नहीं है';
+}
 updateOutput();
 }
 names.forEach(name=>{
