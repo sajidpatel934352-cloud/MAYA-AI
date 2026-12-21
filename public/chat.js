@@ -63,7 +63,15 @@ form.addEventListener("submit", async event => {
 
     loading.textContent= data.reply;
 
-    if (window.speechSynthesis) {
+    if (window.MayaTextToSpeech) {
+      await window.MayaTextToSpeech.speak({
+        text: data.reply,
+        lang: "hi-IN",
+        rate: 1,
+        pitch: 1,
+        volume: 1
+      });
+    } else if (window.speechSynthesis) {
       window.speechSynthesis.cancel();
       const speech = new SpeechSynthesisUtterance(data.reply);
       speech.lang = "hi-IN";
