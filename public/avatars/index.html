@@ -63,6 +63,7 @@ const viewer=document.getElementById('viewer');
 const status=document.getElementById('status');
 const names=['MAYA','FRIDAY','JARVIS','ULTRON','VENOM'];
 let current='MAYA', model=null;
+let mixer=null, clock=new THREE.Clock();
 let urls=JSON.parse(localStorage.getItem('mayaAvatarUrls')||'{}');
 urls.VENOM=urls.VENOM||'/models/venom.glb';
 
@@ -79,7 +80,7 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x334466,2));
 const light=new THREE.DirectionalLight(0xffffff,2);
 light.position.set(3,5,4);scene.add(light);
 scene.add(new THREE.GridHelper(8,16,0x285078,0x172744));
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);if(mixer)mixer.update(clock.getDelta());controls.update();renderer.render(scene,camera)}
 animate();window.addEventListener('resize',()=>{
 camera.aspect=viewer.clientWidth/340;camera.updateProjectionMatrix();
 renderer.setSize(viewer.clientWidth,340);
@@ -118,8 +119,10 @@ document.getElementById('loadBtn').onclick=()=>{
 const url=document.getElementById('modelUrl').value.trim();
 if(!url)return alert('पहले GLB/GLTF URL डालें');
 status.textContent='मॉडल लोड हो रहा है...';new GLTFLoader().load(url,gltf=>{
+if(mixer){mixer.stopAllAction();mixer=null;}
 if(model)scene.remove(model);
 model=gltf.scene;scene.add(model);
+if(gltf.animations && gltf.animations.length){mixer=new THREE.AnimationMixer(model);gltf.animations.forEach(clip=>mixer.clipAction(clip).play());status.textContent=current+' की Natural Animation चालू है';}else{status.textContent=current+' मॉडल में पहले से Animation नहीं मिली';}
 const box=new THREE.Box3().setFromObject(model);
 const size=box.getSize(new THREE.Vector3());
 const center=box.getCenter(new THREE.Vector3());
