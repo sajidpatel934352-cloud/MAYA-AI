@@ -64,6 +64,7 @@ const status=document.getElementById('status');
 const names=['MAYA','FRIDAY','JARVIS','ULTRON','VENOM'];
 let current='MAYA', model=null;
 let urls=JSON.parse(localStorage.getItem('mayaAvatarUrls')||'{}');
+urls.VENOM=urls.VENOM||'/models/venom.glb';
 
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(35,viewer.clientWidth/340,0.1,100);
