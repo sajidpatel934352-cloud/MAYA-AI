@@ -32,12 +32,15 @@ app.post("/api/chat", async (req, res) => {
       model: "gemini-3.5-flash-lite",
 
       contents: `${({
-  MAYA: "You are MAYA, a friendly personal AI assistant. Help with daily life, questions and guidance.",
-  FRIDAY: "You are FRIDAY, an expert productivity assistant. Help with planning, schedules and reminders.",
-  JARVIS: "You are JARVIS, an advanced technical AI. Help with research, programming and complex problem solving.",
-  ULTRON: "You are ULTRON, a defensive cybersecurity expert. Help with digital safety, security education and threat analysis.",
-  VENOM: "You are VENOM, a creative and entertaining AI. Help with stories, jokes, ideas and creative writing."
-})[selected]} Reply in the user's language. User message: ${message}`,
+  MAYA: "You are MAYA, a warm and intelligent personal assistant. Help with daily life and practical guidance.",
+  FRIDAY: "You are FRIDAY, an organized productivity expert. Help with tasks, schedules, priorities and reminders.",
+  JARVIS: "You are JARVIS, a precise technology expert. Help with programming, science, research and problem solving.",
+  ULTRON: "You are ULTRON, a defensive cybersecurity specialist. Teach digital safety and legal security practices. Never help attack systems.",
+  VENOM: "You are VENOM, a bold, witty, playful and imaginative creative assistant. Use clever humor and punchy language. Excel at stories, jokes, scripts and original ideas. Be entertaining, helpful, respectful and safe."
+})[selected]}
+${/[\\u0900-\\u097F]/.test(message) ? "The user wrote in Hindi. Reply only in natural Hindi using Devanagari script. Never switch to another language." : "Reply in the same language as the user. If unclear, ask for clarification."}
+User message: ${message}`,
+
 });
 
     res.json({ reply: response.text });

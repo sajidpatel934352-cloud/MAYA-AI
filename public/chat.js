@@ -32,13 +32,6 @@ function addMessage(text, type) {
   return div;
 }
 
-if (window.MayaTextToSpeech) {
-  setTimeout(() => window.MayaTextToSpeech.getSupportedVoices().then(result => {
-    const voices = result.voices || [];
-    const list = voices.map((v,i) => i + " | " + v.voiceURI + " | " + v.lang).join("\n");
-    addMessage("📢 उपलब्ध Android Voices:\n" + (list || "कोई Voice नहीं मिली"), "bot");
-  }).catch(error => addMessage("Voice Error: " + error.message, "bot")), 3000);
-}
 form.addEventListener("submit", async event => {
   event.preventDefault();
 
