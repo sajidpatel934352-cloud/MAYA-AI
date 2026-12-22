@@ -44,6 +44,7 @@ input{width:100%;padding:13px;border-radius:9px;border:1px solid #45618b;backgro
 <div class="actions">
 <button id="loadBtn">3D मॉडल Load करें</button>
 <button id="saveBtn">URL Save करें</button>
+<button id="glbBtn">GLB Download करें</button>
 </div>
 <p class="small">मॉडल URL आपके इसी ब्राउज़र में सेव होगा।</p>
 </div>
@@ -56,12 +57,13 @@ input{width:100%;padding:13px;border-radius:9px;border:1px solid #45618b;backgro
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createMayaAvatar} from './avatar.mjs';
+import {createMayaAvatar, createOtherAvatar} from './avatar.mjs';
 
 const viewer=document.getElementById('viewer');
 const status=document.getElementById('status');
-const names=['MAYA','FRIDAY','JARVIS','ULTRON','VENOM'];
+const names=['MAYA','FRIDAY','JARVIS','ULTRON','VENOM','ChatGPT'];
 let current='MAYA', model=null;
 let mixer=null, clock=new THREE.Clock();
 let urls=JSON.parse(localStorage.getItem('mayaAvatarUrls')||'{}');
@@ -99,7 +101,12 @@ controls.target.set(0,0.95,0);
 controls.update();
 status.textContent='MAYA का Full Body 3D अवतार तैयार है';
 }else{
-status.textContent=urls[name]?'Load दबाकर मॉडल देखें':'इस AI का 3D URL अभी सेव नहीं है';
+model=createOtherAvatar(THREE,name);
+scene.add(model);
+camera.position.set(0,1.2,4);
+controls.target.set(0,0.95,0);
+controls.update();
+status.textContent=name+' का Full Body 3D अवतार तैयार है';
 }
 updateOutput();
 }
@@ -136,9 +143,28 @@ status.textContent='मॉडल लोड नहीं हुआ। URL या 
 console.error(error);
 });
 };
+document.getElementById('glbBtn').onclick=()=>{
+if(!model)return alert('पहले 3D मॉडल Load करें');
+status.textContent='GLB फाइल तैयार हो रही है...';
+const exporter=new GLTFExporter();
+exporter.parse(model,result=>{
+const blob=new Blob([result],{type:'model/gltf-binary'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download=current.toLowerCase()+'.glb';
+a.click();
+URL.revokeObjectURL(url);
+status.textContent=current+' GLB डाउनलोड हो गया';
+},error=>{
+console.error(error);
+status.textContent='GLB Export में समस्या आई';
+alert('Export असफल: '+error.message);
+},{binary:true});
+};
 document.getElementById('exportBtn').onclick=()=>{
 const text=names.map(n=>n+': '+(urls[n]||'')).join('\n');
-if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('पाँचों URLs Copy हो गए'));
+if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('छह AI के URLs Copy हो गए'));
 else alert(text);
 };
 select('MAYA');

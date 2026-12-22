@@ -79,3 +79,52 @@ export function createMayaAvatar(THREE) {
   sphere(-0.23,1.66,0,0.035,0.09,0.035,blue);
   sphere(0.23,1.66,0,0.035,0.09,0.035,blue);return group;
 }
+
+export function createOtherAvatar(THREE, name) {
+  const g = new THREE.Group();
+  const colors = {
+    FRIDAY: [0x8b35ff, 0xd9b7ff, 0x25004f],
+    JARVIS: [0xaebdca, 0x26394d, 0x38cfff],
+    ULTRON: [0xd71932, 0x20232b, 0xff4655],
+    VENOM: [0x090b12, 0x252936, 0xffffff],
+    ChatGPT: [0x16b88a, 0xd9fff1, 0x087c61]
+  };
+  const [c1,c2,c3] = colors[name];
+  const mat = c => new THREE.MeshStandardMaterial({color:c});
+  const a=mat(c1), b=mat(c2), glow=mat(c3);
+
+  function ball(x,y,z,sx,sy,sz,m) {
+    const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),m);
+    o.position.set(x,y,z);
+    o.scale.set(sx,sy,sz);
+    g.add(o);
+  }
+
+  // Full body
+  ball(0,1.08,0,0.29,0.34,0.17,a);
+  ball(0,0.82,0,0.23,0.14,0.15,b);
+  ball(0,1.48,0,0.09,0.10,0.09,b);
+  ball(0,1.68,0,0.22,0.27,0.19,b);
+
+  // Glowing eyes
+  ball(-0.09,1.70,0.17,0.045,0.025,0.02,glow);
+  ball(0.09,1.70,0.17,0.045,0.025,0.02,glow);
+
+  // Chest light
+  ball(0,1.12,0.17,0.07,0.20,0.025,glow);
+
+  // Arms
+  ball(-0.32,1.25,0,0.09,0.25,0.09,a);
+  ball(0.32,1.25,0,0.09,0.25,0.09,a);
+  ball(-0.43,0.92,0,0.07,0.09,0.07,glow);
+  ball(0.43,0.92,0,0.07,0.09,0.07,glow);
+
+  // Legs and boots
+  ball(-0.14,0.52,0,0.12,0.30,0.12,b);
+  ball(0.14,0.52,0,0.12,0.30,0.12,b);
+  ball(-0.15,0.12,0.07,0.12,0.08,0.20,a);
+  ball(0.15,0.12,0.07,0.12,0.08,0.20,a);
+
+  g.name=name;
+  return g;
+}
