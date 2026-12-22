@@ -9,19 +9,51 @@ const VOICE_PROFILES = {
  FRIDAY:{rate:1.05,pitch:1.10},
  JARVIS:{rate:0.90,pitch:0.80},
  ULTRON:{rate:0.95,pitch:0.65},
- VENOM:{rate:0.85,pitch:0.55}
+ VENOM:{rate:0.85,pitch:0.55},
+ HACKING:{rate:0.92,pitch:0.70},
+ TRADER:{rate:1.00,pitch:0.95},
+ SKILL:{rate:0.90,pitch:1.15},
+ PROJECT:{rate:0.98,pitch:0.90},
+ LEGAL:{rate:0.92,pitch:0.85}
 };
 
 const API_URL = "https://maya-ai-7j0m.onrender.com/api/chat";
 
+const HISTORY_PREFIX = "maya_chat_";
+
+function saveHistory() {
+  const messages = [...chat.querySelectorAll(".msg")].map(el => ({
+    text: el.textContent,
+    type: el.classList.contains("user") ? "user" : "bot"
+  }));
+  try {
+    localStorage.setItem(HISTORY_PREFIX + selected, JSON.stringify(messages));
+  } catch (e) {
+    console.warn("Chat history save failed", e);
+  }
+}
+
+function loadHistory() {
+  chat.innerHTML = "";
+  try {
+    const messages = JSON.parse(localStorage.getItem(HISTORY_PREFIX + selected) || "[]");
+    messages.forEach(m => addMessage(m.text, m.type));
+  } catch (e) {
+    console.warn("Chat history load failed", e);
+  }
+}
+
 document.querySelectorAll(".person").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".person").forEach(b =>
-      b.classList.remove("active")
-    );btn.classList.add("active");
+    saveHistory();
+    document.querySelectorAll(".person").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
     selected = btn.dataset.name;
+    loadHistory();
   });
 });
+
+loadHistory();
 
 function addMessage(text, type) {
   const div = document.createElement("div");
@@ -70,7 +102,7 @@ form.addEventListener("submit", async event => {
       throw new Error(data.error || "AI से जवाब नहीं मिला।");
     }
 
-    loading.textContent = "🤖 " + (data.agentName || data.agent || selected) + "\n" + data.reply + "\n⏱️ जवाब का समय: " + ((Date.now() - requestStartedAt) / 1000).toFixed(1) + " सेकंड";
+    loading.textContent = "🤖 " + (data.agentName || data.agent || selected) + "\n" + data.reply + "\n⏱️ जवाब का समय: " + ((Date.now() - requestStartedAt) / 1000).toFixed(1) + " सेकंड";saveHistory();
 
     const voiceProfile = VOICE_PROFILES[selected] || VOICE_PROFILES.MAYA;
     if (window.MayaTextToSpeech) {
