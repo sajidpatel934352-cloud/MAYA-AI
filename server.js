@@ -3,6 +3,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const { GoogleGenAI } = require("@google/genai");
+const { chooseAgent, getAgentPrompt } = require("./src/agents/maya-leader");
 
 const app = express();
 app.use(cors());
@@ -27,11 +28,14 @@ app.post("/api/chat", async (req, res) => {
 
     const names = ["MAYA", "FRIDAY", "JARVIS", "ULTRON", "VENOM"];
     const selected = names.includes(personality) ? personality : "MAYA";
+    const agent = chooseAgent(message, personality || "MAYA");
+    const agentPrompt = getAgentPrompt(agent);
 
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
 
-      contents: `${({
+      contents: `${agentPrompt}
+${({
   MAYA: "You are MAYA, a warm and intelligent personal assistant. Help with daily life and practical guidance.",
   FRIDAY: "You are FRIDAY, an organized productivity expert. Help with tasks, schedules, priorities and reminders.",
   JARVIS: "You are JARVIS, a precise technology expert. Help with programming, science, research and problem solving.",
@@ -43,7 +47,7 @@ User message: ${message}`,
 
 });
 
-    res.json({ reply: response.text });
+    res.json({ reply: response.text, agent: agent, agentName: agent });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "AI response failed. Check API key and internet." });

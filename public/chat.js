@@ -70,7 +70,7 @@ form.addEventListener("submit", async event => {
       throw new Error(data.error || "AI से जवाब नहीं मिला।");
     }
 
-    loading.textContent = data.reply + "\n⏱️ जवाब का समय: " + ((Date.now() - requestStartedAt) / 1000).toFixed(1) + " सेकंड";
+    loading.textContent = "🤖 " + (data.agentName || data.agent || selected) + "\n" + data.reply + "\n⏱️ जवाब का समय: " + ((Date.now() - requestStartedAt) / 1000).toFixed(1) + " सेकंड";
 
     const voiceProfile = VOICE_PROFILES[selected] || VOICE_PROFILES.MAYA;
     if (window.MayaTextToSpeech) {
