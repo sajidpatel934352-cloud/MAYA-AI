@@ -1,2 +1,8 @@
 .env
 node_modules
+
+# Local data and generated files
+storage/
+test-files/
+android/.gradle/
+android/app/build/
